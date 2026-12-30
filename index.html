@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Lab 1 | Mohamed Hani</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <p>ITI Intake 47, Telecom track</p>
+            <h1>Version Control: Lab 1</h1>
+            <p>Mohamed Hani</p>
+            <nav aria-label="Lab questions">
+                <a href="#undo">Revert and reset</a>
+                <a href="#rollback">Rollback</a>
+                <a href="#ssh">SSH key</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section id="undo">
+            <h2>1. git revert and git reset --hard HEAD~1</h2>
+            <p><code>git revert</code> adds a new commit that cancels an old one. The old commit stays in the history.</p>
+            <pre><code>$ git revert --no-edit HEAD
+$ git log --oneline
+f5ab7ef Revert "feat(notes): add line 4"
+e4097ba feat(notes): add line 4
+782328c feat(notes): add line 3</code></pre>
+
+            <p><code>git reset --hard HEAD~1</code> moves the branch back one commit and makes the staging area and tracked files match it. The last commit leaves the branch.</p>
+            <pre><code>$ git reset --hard HEAD~1
+HEAD is now at e4097ba feat(notes): add line 4</code></pre>
+
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr><th></th><th>git revert</th><th>git reset --hard</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th>History</th><td>Kept, one commit added</td><td>Rewritten, commits removed from the branch</td></tr>
+                        <tr><th>Uncommitted changes</th><td>Not deleted</td><td>Deleted from tracked files</td></tr>
+                        <tr><th>After a push</th><td>Safe</td><td>Needs a force push</td></tr>
+                        <tr><th>Use it for</th><td>Shared branches</td><td>Local commits nobody else has</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="rollback">
+            <h2>2. Roll back to a specific commit</h2>
+            <p>First find the commit ID with <code>git log --oneline</code>. The examples go back to <code>3a7e727</code>.</p>
+
+            <h3>Local only</h3>
+            <pre><code>git reset --hard 3a7e727</code></pre>
+            <p>Use <code>--soft</code> to keep the later changes staged, or <code>--mixed</code> to keep them unstaged.</p>
+
+            <h3>Remote, safe for a team</h3>
+            <p>Revert every commit made after the target, then push normally.</p>
+            <pre><code>git revert --no-edit 3a7e727..HEAD
+git push origin main</code></pre>
+
+            <h3>Remote, rewriting history</h3>
+            <p>A normal push is rejected after a reset because the remote is ahead. Only force it on a branch that nobody else uses.</p>
+            <pre><code>git reset --hard 3a7e727
+git push --force-with-lease origin main</code></pre>
+
+            <h3>Undo a wrong reset</h3>
+            <p><code>git reflog</code> lists where HEAD has been, so a committed change can be recovered.</p>
+            <pre><code>git reflog
+git reset --hard "HEAD@{1}"</code></pre>
+        </section>
+
+        <section id="ssh">
+            <h2>3. SSH key</h2>
+            <p>SSH stands for Secure Shell. An SSH key is a pair of files that proves who you are without sending a password.</p>
+            <ul>
+                <li><strong>Private key</strong> (<code>id_ed25519</code>) stays on your computer. Never share or upload it.</li>
+                <li><strong>Public key</strong> (<code>id_ed25519.pub</code>) is the one you add to GitHub.</li>
+            </ul>
+
+            <h3>Create it</h3>
+            <pre><code>ssh-keygen -t ed25519 -C "your_email@example.com"</code></pre>
+
+            <h3>Add it to GitHub</h3>
+            <p>Copy the public key, then open GitHub Settings, SSH and GPG keys, New SSH key.</p>
+            <pre><code>cat ~/.ssh/id_ed25519.pub</code></pre>
+
+            <h3>Use it</h3>
+            <pre><code>ssh -T git@github.com
+git clone git@github.com:username/repo.git
+git remote set-url origin git@github.com:username/repo.git</code></pre>
+        </section>
+    </main>
+
+    <footer class="wrap">
+        <a href="https://github.com/mh2888387/git-lab1">Source code on GitHub</a>
+    </footer>
+</body>
+</html>
